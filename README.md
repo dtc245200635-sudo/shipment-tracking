@@ -4,34 +4,36 @@ Hệ thống quản lý và theo dõi hành trình của bưu gửi qua nhiều 
 
 ---
 
-## 1. Tiến độ thực hiện: Tuần 1 - Khảo sát bài toán & Thiết kế kiến trúc
+## 1. Tiến độ thực hiện (Cập nhật đến Tuần 2)
 
-Trong Tuần 1, nhóm đã hoàn thành các nội dung:
-1. **Khảo sát & Phân tích yêu cầu bài toán:**
-   - Đặc tả yêu cầu chức năng: Quản lý bưu gửi, sinh mã tự động, cập nhật hành trình (`Created`, `InTransit`, `AtHub`, `Delivered`, `Failed`), lưu lịch sử, phát sự kiện qua RabbitMQ và gửi thông báo tới khách hàng.
-   - Đặc tả yêu cầu phi chức năng: Kiến trúc hướng sự kiện (Event-Driven Architecture), tính bất đồng bộ, tính mở rộng và khả năng phục hồi lỗi.
-2. **Thiết kế kiến trúc hệ thống:**
-   ```text
-   Operator Client -> Tracking API -> SQLite Database
-                            |
-                            | Event
-                            v
-                         RabbitMQ -> Notification Service -> Customer Client
-   ```
-3. **Khởi tạo cấu trúc giải pháp C# .NET:**
-   - `src/PostalTracking.Core`: Tầng chứa Domain Models, Enums, DTOs, Event Contracts.
-   - `src/PostalTracking.Infrastructure`: Tầng Data Access (EF Core SQLite) & Message Broker.
-   - `src/PostalTracking.Api`: Tầng Web API cung cấp RESTful endpoints cho Operator Client.
-   - `src/PostalTracking.NotificationService`: Dịch vụ nền tiêu thụ tin nhắn từ RabbitMQ và đẩy thông báo.
-   - `tests/PostalTracking.Tests`: Dự án kiểm thử tự động xUnit.
-4. **Báo cáo chi tiết tuần 1:** [BaoCao_8Tuan/Tuan_01_Khao_Sat_Va_Kien_Truc_He_Thong.md](BaoCao_8Tuan/Tuan_01_Khao_Sat_Va_Kien_Truc_He_Thong.md)
+### Tuần 1: Khảo sát bài toán & Thiết kế kiến trúc hệ thống
+- Đặc tả yêu cầu chức năng & phi chức năng của hệ thống theo dõi bưu chính.
+- Thiết kế kiến trúc phân tán hướng sự kiện:
+  ```text
+  Operator Client -> Tracking API -> SQLite Database
+                           |
+                           | Event
+                           v
+                        RabbitMQ -> Notification Service -> Customer Client
+  ```
+- Khởi tạo cấu trúc giải pháp .NET và phân chia 5 dự án thành phần.
+- Báo cáo chi tiết: [BaoCao_8Tuan/Tuan_01_Khao_Sat_Va_Kien_Truc_He_Thong.md](BaoCao_8Tuan/Tuan_01_Khao_Sat_Va_Kien_Truc_He_Thong.md)
+
+### Tuần 2: Thiết kế Domain Models, Enums, DTOs & Thuật toán sinh mã
+- Định nghĩa Enum trạng thái bưu gửi `ShipmentStatus`: `Created`, `InTransit`, `AtHub`, `Delivered`, `Failed`.
+- Thiết kế thực thể nghiệp vụ: `Shipment`, `ShipmentEvent`.
+- Thiết kế Event Contract: `ShipmentStatusChangedEvent` cho RabbitMQ.
+- Xây dựng hệ thống DTOs trao đổi dữ liệu: `CreateShipmentRequest`, `AddShipmentEventRequest`, `ShipmentResponse`, `ShipmentHistoryResponse`.
+- Cài đặt thuật toán sinh mã vận đơn tự động chuẩn bưu chính `TrackingCodeGenerator` (`VN{yyMMdd}{XXXXX}`).
+- Viết Unit Tests kiểm thử sinh mã ngẫu nhiên duy nhất trong `TrackingCodeGeneratorTests`.
+- Báo cáo chi tiết: [BaoCao_8Tuan/Tuan_02_Thiet_Ke_Domain_Models_Va_Sinh_Ma.md](BaoCao_8Tuan/Tuan_02_Thiet_Ke_Domain_Models_Va_Sinh_Ma.md)
 
 ---
 
-## 2. Hướng dẫn khởi chạy ban đầu
+## 2. Kiểm thử tự động (Unit Tests)
 
 ```bash
-dotnet restore
-dotnet build
+dotnet test
 ```
-Toàn bộ 5 dự án thành phần biên dịch thành công 0 lỗi.
+
+Tất cả các ca kiểm thử sinh mã ngẫu nhiên và tính duy nhất của mã vận đơn đều đạt **100% Passed**.

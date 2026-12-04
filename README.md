@@ -4,7 +4,7 @@ Hệ thống quản lý và theo dõi hành trình của bưu gửi qua nhiều 
 
 ---
 
-## 1. Tiến độ thực hiện (Cập nhật đến Tuần 3)
+## 1. Tiến độ thực hiện (Cập nhật đến Tuần 4)
 
 ### Tuần 1: Khảo sát bài toán & Thiết kế kiến trúc hệ thống
 - Đặc tả yêu cầu chức năng & phi chức năng của hệ thống theo dõi bưu chính.
@@ -35,15 +35,32 @@ Hệ thống quản lý và theo dõi hành trình của bưu gửi qua nhiều 
 - Viết các ca kiểm thử Unit Tests tự động trên In-Memory SQLite trong `TrackingServiceTests`.
 - Báo cáo chi tiết: [BaoCao_8Tuan/Tuan_03_Co_So_Du_Lieu_SQLite_Va_EF_Core.md](BaoCao_8Tuan/Tuan_03_Co_So_Du_Lieu_SQLite_Va_EF_Core.md)
 
+### Tuần 4: Tích hợp RabbitMQ Message Broker & Event Publisher
+- Cấu hình Docker Compose chạy RabbitMQ Broker (`rabbitmq:3-management-alpine`, cổng AMQP `5672` & Management UI `15672`).
+- Thiết lập mô hình Direct Exchange (`postal.events`), Queue (`postal.shipment.status.changed`) và Routing Key (`shipment.status.changed`).
+- Xây dựng `RabbitMQSettings` và `RabbitMQMessagePublisher` sử dụng `RabbitMQ.Client` chuẩn Async/Await với Persistent Message.
+- Tích hợp `InMemoryEventChannel` làm kênh đệm bất đồng bộ và cơ chế dự phòng khi Broker gián đoạn.
+- Báo cáo chi tiết: [BaoCao_8Tuan/Tuan_04_Tich_Hop_RabbitMQ_Message_Broker.md](BaoCao_8Tuan/Tuan_04_Tich_Hop_RabbitMQ_Message_Broker.md)
+
 ---
 
-## 2. Kiểm thử tự động (Unit Tests)
+## 2. Khởi chạy RabbitMQ (Docker)
+
+```bash
+docker compose up -d
+```
+- AMQP Port: `5672`
+- Web Management Dashboard: `http://localhost:15672` (`guest` / `guest`)
+
+---
+
+## 3. Kiểm thử tự động (Unit Tests)
 
 ```bash
 dotnet test
 ```
 
-Tất cả các ca kiểm thử sinh mã bưu gửi và nghiệp vụ cơ sở dữ liệu đều đạt **100% Passed (5/5 Tests)**:
+Tất cả các ca kiểm thử sinh mã bưu gửi và nghiệp vụ cơ sở dữ liệu + phát sự kiện đều đạt **100% Passed (5/5 Tests)**:
 - `TrackingCodeGeneratorTests.GenerateCode_ShouldStartWithVNAndBeValidFormat`: PASSED
 - `TrackingCodeGeneratorTests.GenerateCode_ShouldGenerateUniqueCodes`: PASSED
 - `TrackingServiceTests.CreateShipment_ShouldCreateShipmentAndInitialEvent`: PASSED

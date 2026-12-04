@@ -6,6 +6,7 @@ using PostalTracking.Core.Enums;
 using PostalTracking.Core.Interfaces;
 using PostalTracking.Core.Services;
 using PostalTracking.Infrastructure.Data;
+using PostalTracking.Infrastructure.Messaging;
 using PostalTracking.Infrastructure.Services;
 using Xunit;
 
@@ -17,6 +18,7 @@ public class TrackingServiceTests : IDisposable
     private readonly TrackingDbContext _dbContext;
     private readonly TrackingService _service;
     private readonly InMemoryPublisherMock _mockPublisher;
+    private readonly InMemoryEventChannel _eventChannel;
 
     public TrackingServiceTests()
     {
@@ -31,11 +33,13 @@ public class TrackingServiceTests : IDisposable
         _dbContext.Database.EnsureCreated();
 
         _mockPublisher = new InMemoryPublisherMock();
+        _eventChannel = new InMemoryEventChannel();
 
         _service = new TrackingService(
             _dbContext,
             new TrackingCodeGenerator(),
             _mockPublisher,
+            _eventChannel,
             NullLogger<TrackingService>.Instance);
     }
 
@@ -114,7 +118,7 @@ public class TrackingServiceTests : IDisposable
         Assert.NotNull(updated3);
         Assert.Equal(ShipmentStatus.Delivered, updated3.CurrentStatus);
         Assert.Equal("Đà Nẵng", updated3.CurrentLocation);
-        Assert.Equal(4, updated3.Events!.Count);
+        Assert.Equal(4, updated3.Events!.Count); // Created + InTransit + AtHub + Delivered
 
         // Verify history lookup
         var history = await _service.GetHistoryAsync(created.TrackingCode);
